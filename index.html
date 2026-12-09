@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ff003c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="RMDS TURBO V1">
+    <title>RMDS TURBO V1 - REYMODZ ROG EDITION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        rogRed: '#ff003c',
+                        rogDark: '#0a0a0f',
+                        rogPanel: '#12121a',
+                        rogBorder: '#2a2a3c',
+                        rogCyan: '#00f0ff',
+                        rogAmber: '#ffaa00',
+                    },
+                    boxShadow: {
+                        'rog-glow': '0 0 15px rgba(255, 0, 60, 0.5)',
+                        'cyan-glow': '0 0 15px rgba(0, 240, 255, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060609;
+            color: #e2e8f0;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ROG Cyber Cut Corners */
+        .rog-cut {
+            clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+        }
+        .rog-cut-sm {
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+        }
+
+        /* Custom Range Sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 12px;
+            background: #ff003c;
+            border: 1px solid #fff;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 8px #ff003c;
+            clip-path: polygon(20% 0%, 80% 0%, 100% 50%, 80% 100%, 20% 100%, 0% 50%);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1e1e2d;
+            border-radius: 3px;
+            border: 1px solid #33334d;
+        }
+        input[type=range].cyan-slider::-webkit-slider-thumb {
+            background: #00f0ff;
+            box-shadow: 0 0 8px #00f0ff;
+        }
+
+        /* Animated Background Grid */
+        .cyber-grid {
+            background-size: 30px 30px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 0, 60, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 0, 60, 0.05) 1px, transparent 1px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; }
+        ::-webkit-scrollbar-thumb { background: #ff003c; }
+
+        /* Pulse Animations */
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(255, 0, 60, 0.5); }
+            50% { border-color: rgba(255, 0, 60, 1); }
+        }
+        .animate-rog-border {
+            animation: pulse-border 2s infinite;
+        }
+
+        /* Floating Window Dragging */
+        #floating-panel {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="cyber-grid min-h-screen flex flex-col justify-between relative">
+
+    <!-- ROG GAME GENIE EDGE SWIPE TRIGGER (Left & Right Screen Edge Handle) -->
+    <div onclick="toggleFloatingWindow()" title="Buka ROG Game Genie Floating" class="fixed left-0 top-1/2 -translate-y-1/2 z-40 w-2 h-24 bg-gradient-to-b from-rogRed via-rogCyan to-rogRed rounded-r-full opacity-75 hover:opacity-100 hover:w-3.5 transition-all cursor-pointer shadow-rog-glow"></div>
+
+    <!-- GLOBAL CROSSHAIR OVERLAY (Always on top when active) -->
+    <div id="global-crosshair" class="fixed inset-0 pointer-events-none z-50 flex items-center justify-center hidden">
+        <div id="crosshair-render" class="relative flex items-center justify-center transition-all duration-75">
+            <!-- Rendered dynamically via JS -->
+        </div>
+    </div>
+
+    <!-- REAL-TIME VISUAL GRAPHICS FILTER OVERLAY -->
+    <div id="visual-filter-overlay" class="fixed inset-0 pointer-events-none z-40 transition-all duration-200 mix-blend-normal"></div>
+
+    <!-- TOP HEADER: APP ICON (ANIME RMDS V1) & REYMODZ LOGO -->
+    <header class="bg-rogPanel/95 border-b border-rogRed/40 sticky top-0 z-30 backdrop-blur-md px-3 py-2.5 shadow-lg">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            
+            <!-- Left: Anime App Icon + App Name -->
+            <div class="flex items-center gap-3">
+                <!-- Custom SVG Anime Character App Icon RMDS V 1 -->
+                <div class="relative w-12 h-12 rounded-xl bg-gradient-to-br from-rogRed via-purple-900 to-black p-0.5 shadow-rog-glow flex-shrink-0 overflow-hidden border border-rogRed">
+                    <svg viewBox="0 0 100 100" class="w-full h-full rounded-lg bg-[#0d0d15]">
+                        <defs>
+                            <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="60%" stop-color="#cbd5e1"/>
+                                <stop offset="100%" stop-color="#ff003c"/>
+                            </linearGradient>
+                            <linearGradient id="visorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#ff003c"/>
+                                <stop offset="100%" stop-color="#00f0ff"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Aura Glow -->
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="#ff003c" stroke-width="1.5" stroke-dasharray="6 3"/>
+                        <!-- Hoodie / Cyber Collar -->
+                        <path d="M18 92 L28 65 L72 65 L82 92 Z" fill="#181824" stroke="#ff003c" stroke-width="2"/>
+                        <path d="M35 65 L50 82 L65 65" fill="none" stroke="#00f0ff" stroke-width="2"/>
+                        <!-- Face -->
+                        <path d="M32 38 L35 62 L50 70 L65 62 L68 38 Z" fill="#ffe4d6"/>
+                        <!-- Glowing Cyber Eyes -->
+                        <polygon points="36,48 45,50 43,53 36,51" fill="#ff003c"/>
+                        <polygon points="64,48 55,50 57,53 64,51" fill="#00f0ff"/>
+                        <!-- Spiky Anime Hair -->
+                        <path d="M25 45 L18 25 L34 32 L40 12 L50 28 L62 10 L66 30 L82 22 L75 45 L66 36 L50 42 L34 36 Z" fill="url(#hairGrad)" stroke="#0f172a" stroke-width="1.5"/>
+                        <!-- Cyber Headset -->
+                        <rect x="22" y="36" width="6" height="16" rx="2" fill="#ff003c"/>
+                        <rect x="72" y="36" width="6" height="16" rx="2" fill="#00f0ff"/>
+                        <!-- Badge Text RMDS V 1 -->
+                        <rect x="8" y="82" width="84" height="15" rx="3" fill="#ff003c"/>
+                        <text x="50" y="93" font-family="Orbitron, sans-serif" font-weight="900" font-size="11" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">RMDS V 1</text>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-orbitron font-black text-base sm:text-lg tracking-wider text-white">RMDS <span class="text-rogRed">TURBO</span></h1>
+                        <span class="text-[10px] font-orbitron bg-rogRed/20 text-rogRed border border-rogRed/50 px-1.5 py-0.5 rounded font-bold">XSO NATIVE</span>
+                    </div>
+                    <p class="text-xs text-gray-400 font-medium flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>SAFE MODE • NO BYPASS • 100% AMAN</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: REYMODZ Fierce Logo + Floating Window Trigger -->
+            <div class="flex items-center gap-2">
+                <!-- REYMODZ Fierce Emblem -->
+                <div class="hidden sm:flex items-center gap-1.5 bg-black/60 border border-rogRed/40 px-2.5 py-1 rog-cut-sm">
+                    <svg class="w-5 h-5 text-rogRed" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5L4.5 6 12 2.5 19.5 6 12 9.5zm-10 4.5l10 5 10-5-2.2-1.1L12 16.8l-7.8-3.9L2 14zm0 5l10 5 10-5-2.2-1.1L12 21.8l-7.8-3.9L2 19z"/>
+                    </svg>
+                    <span class="font-orbitron font-black text-xs tracking-widest bg-gradient-to-r from-white via-rogRed to-amber-500 bg-clip-text text-transparent">REYMODZ</span>
+                </div>
+
+                <!-- Install / Fullscreen App Button -->
+                <button onclick="installOrFullscreenApp()" id="btn-install-app" class="bg-rogCyan/20 hover:bg-rogCyan/30 border border-rogCyan text-rogCyan font-orbitron font-bold text-xs px-2.5 py-2 rog-cut-sm flex items-center gap-1 transition active:scale-95" title="Install / Mode Layar Penuh Android">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span class="hidden md:inline">APP MODE</span>
+                </button>
+
+                <!-- Floating Window Toggle Button -->
+                <button onclick="toggleFloatingWindow()" id="btn-float-toggle" class="bg-rogRed hover:bg-red-600 text-white font-orbitron font-bold text-xs px-3 py-2 rog-cut-sm shadow-rog-glow flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                    <span>FLOATING</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-4xl w-full mx-auto p-3 sm:p-4 flex-1 space-y-4 pb-24">
+
+        <!-- MOBILE REYMODZ BANNER -->
+        <div class="sm:hidden bg-gradient-to-r from-rogPanel via-rogRed/20 to-rogPanel border border-rogRed/40 p-2 rog-cut-sm flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-dragon text-rogRed text-lg"></i>
+                <span class="font-orbitron font-black text-sm tracking-widest text-white">REYMODZ <span class="text-rogRed">ENGINE</span></span>
+            </div>
+            <span class="text-[11px] font-orbitron text-rogCyan">ANDROID XSO READY</span>
+        </div>
+
+        <!-- LIVE GAME VIEWPORT PREVIEW (To test Graphics & Crosshair live!) -->
+        <section class="bg-rogPanel border border-rogBorder rog-cut overflow-hidden relative shadow-xl">
+            <div class="bg-black/80 px-3 py-1.5 border-b border-rogBorder flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="text-rogRed font-orbitron font-bold"><i class="fa-solid fa-eye mr-1"></i>LIVE GAME VISUAL & AIM MONITOR</span>
+                </div>
+                <div class="flex items-center gap-3 font-orbitron text-[11px]">
+                    <span class="text-emerald-400" id="live-fps">120 FPS</span>
+                    <span class="text-rogCyan" id="live-ping">18 ms</span>
+                    <span class="text-amber-400" id="live-temp">37.5°C</span>
+                </div>
+            </div>
+
+            <!-- Interactive Canvas / Game Target Test Area -->
+            <div id="game-preview-box" class="relative h-48 sm:h-56 w-full bg-[#090d16] overflow-hidden flex items-center justify-center cursor-crosshair">
+                <canvas id="aim-canvas" class="w-full h-full block"></canvas>
+                
+                <!-- HUD Overlay inside Game Preview -->
+                <div class="absolute top-2 left-2 bg-black/60 backdrop-blur-sm border border-white/10 px-2 py-1 rounded text-[10px] font-orbitron text-gray-300 pointer-events-none">
+                    ACTIVE GAME: <span id="active-game-label" class="text-rogRed font-bold">ALL GAMES (UNIVERSAL)</span>
+                </div>
+                <div class="absolute bottom-2 left-2 right-2 flex justify-between items-center pointer-events-none text-[10px] font-orbitron">
+                    <span class="bg-black/70 px-2 py-0.5 rounded text-rogCyan border border-rogCyan/30">SENTUH / GESER LAYAR UNTUK TES KELICINAN & AIM</span>
+                    <span id="touch-velocity-readout" class="bg-black/70 px-2 py-0.5 rounded text-rogRed border border-rogRed/30">TOUCH: 0.00x</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- NAVIGATION TABS (ROG ARMOURY STYLE) -->
+        <nav class="grid grid-cols-4 gap-1.5 bg-rogPanel p-1.5 border border-rogBorder rog-cut-sm">
+            <button onclick="switchTab('rog')" id="tab-rog" class="tab-btn bg-rogRed text-white font-orbitron font-bold text-[11px] sm:text-xs py-2.5 px-1 rog-cut-sm transition flex flex-col sm:flex-row items-center justify-center gap-1 shadow-rog-glow">
+                <i class="fa-solid fa-gauge-high text-sm"></i>
+                <span>ROG TURBO</span>
+            </button>
+            <button onclick="switchTab('sensi')" id="tab-sensi" class="tab-btn bg-black/40 text-gray-400 hover:text-white font-orbitron font-bold text-[11px] sm:text-xs py-2.5 px-1 rog-cut-sm transition flex flex-col sm:flex-row items-center justify-center gap-1">
+                <i class="fa-solid fa-fingerprint text-sm"></i>
+                <span>SENSI & AIM</span>
+            </button>
+            <button onclick="switchTab('gfx')" id="tab-gfx" class="tab-btn bg-black/40 text-gray-400 hover:text-white font-orbitron font-bold text-[11px] sm:text-xs py-2.5 px-1 rog-cut-sm transition flex flex-col sm:flex-row items-center justify-center gap-1">
+                <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+                <span>GRAFIK LIVE</span>
+            </button>
+            <button onclick="switchTab('crosshair')" id="tab-crosshair" class="tab-btn bg-black/40 text-gray-400 hover:text-white font-orbitron font-bold text-[11px] sm:text-xs py-2.5 px-1 rog-cut-sm transition flex flex-col sm:flex-row items-center justify-center gap-1">
+                <i class="fa-solid fa-crosshairs text-sm"></i>
+                <span>CROSSHAIR</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1: ROG GAME TURBO DUPLICATE (X-MODE, HARDWARE, NETWORK, MACROS, GAME LIST) -->
+        <div id="panel-rog" class="tab-panel space-y-4">
+            
+            <!-- ROG X-MODE SELECTOR -->
+            <div class="bg-rogPanel border border-rogBorder p-4 rog-cut">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-orbitron font-bold text-sm text-white flex items-center gap-2">
+                        <i class="fa-solid fa-bolt text-rogRed"></i> SYSTEM PERFORMANCE MODE (ROG ARMOURY)
+                    </h2>
+                    <span id="mode-badge" class="text-[10px] font-orbitron bg-rogRed text-white px-2 py-0.5 rounded font-bold">X-MODE ACTIVE</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setPerfMode('ULTRA', this)" class="perf-btn bg-black/50 border border-rogBorder hover:border-rogCyan p-2.5 rog-cut-sm text-center transition">
+                        <i class="fa-solid fa-leaf text-emerald-400 text-lg mb-1"></i>
+                        <div class="font-orbitron font-bold text-xs text-white">ULTRA SAVING</div>
+                        <div class="text-[10px] text-gray-400">60Hz • Hemat Baterai</div>
+                    </button>
+                    <button onclick="setPerfMode('DYNAMIC', this)" class="perf-btn bg-black/50 border border-rogBorder hover:border-rogCyan p-2.5 rog-cut-sm text-center transition">
+                        <i class="fa-solid fa-scale-balanced text-rogCyan text-lg mb-1"></i>
+                        <div class="font-orbitron font-bold text-xs text-white">DYNAMIC</div>
+                        <div class="text-[10px] text-gray-400">90Hz • Seimbang</div>
+                    </button>
+                    <button onclick="setPerfMode('X-MODE', this)" class="perf-btn bg-rogRed/20 border-2 border-rogRed p-2.5 rog-cut-sm text-center transition shadow-rog-glow">
+                        <i class="fa-solid fa-fire-flame-curved text-rogRed text-lg mb-1"></i>
+                        <div class="font-orbitron font-bold text-xs text-white">X-MODE PRO</div>
+                        <div class="text-[10px] text-rogRed font-bold">MAX CPU/GPU • 144Hz</div>
+                    </button>
+                </div>
+
+                <!-- Real-time Hardware Telemetry Bars -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 pt-3 border-t border-rogBorder/60">
+                    <div class="bg-black/40 p-2 rounded border border-white/5">
+                        <div class="flex justify-between text-[11px] font-orbitron">
+                            <span class="text-gray-400">CPU CLOCK</span>
+                            <span id="cpu-val" class="text-rogRed font-bold">3.20 GHz</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 mt-1 rounded overflow-hidden">
+                            <div id="cpu-bar" class="bg-rogRed h-full w-[88%] transition-all duration-500"></div>
+                        </div>
+                    </div>
+                    <div class="bg-black/40 p-2 rounded border border-white/5">
+                        <div class="flex justify-between text-[11px] font-orbitron">
+                            <span class="text-gray-400">GPU LOAD</span>
+                            <span id="gpu-val" class="text-rogCyan font-bold">74%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 mt-1 rounded overflow-hidden">
+                            <div id="gpu-bar" class="bg-rogCyan h-full w-[74%] transition-all duration-500"></div>
+                        </div>
+                    </div>
+                    <div class="bg-black/40 p-2 rounded border border-white/5">
+                        <div class="flex justify-between text-[11px] font-orbitron">
+                            <span class="text-gray-400">RAM FREE</span>
+                            <span id="ram-val" class="text-emerald-400 font-bold">6.4 GB</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 mt-1 rounded overflow-hidden">
+                            <div id="ram-bar" class="bg-emerald-400 h-full w-[65%] transition-all duration-500"></div>
+                        </div>
+                    </div>
+                    <div class="bg-black/40 p-2 rounded border border-white/5">
+                        <div class="flex justify-between text-[11px] font-orbitron">
+                            <span class="text-gray-400">REFRESH</span>
+                            <span id="hz-val" class="text-amber-400 font-bold">144 Hz</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-1.5 mt-1 rounded overflow-hidden">
+                            <div id="hz-bar" class="bg-amber-400 h-full w-[100%] transition-all duration-500"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROG GAME GENIE QUICK TOOLS (100% Duplicate of ROG Features) -->
+            <div class="bg-rogPanel border border-rogBorder p-4 rog-cut">
+                <h2 class="font-orbitron font-bold text-sm text-white mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad text-rogCyan"></i> ROG GAME GENIE FEATURES (XSO NATIVE)
+                </h2>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <button onclick="toggleFeature(this, 'Ram Cleaner')" class="genie-toggle bg-black/50 border border-rogBorder p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-broom text-rogCyan text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">BOOST RAM</span>
+                        <span class="status-txt text-[9px] text-gray-400">TAP TO CLEAN</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'Block Notifications')" class="genie-toggle bg-rogRed/20 border border-rogRed p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-bell-slash text-rogRed text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">NO ALERTS</span>
+                        <span class="status-txt text-[9px] text-rogRed font-bold">ACTIVE</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'Reject Calls')" class="genie-toggle bg-rogRed/20 border border-rogRed p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-phone-slash text-rogRed text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">BLOCK CALLS</span>
+                        <span class="status-txt text-[9px] text-rogRed font-bold">ACTIVE</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'Lock Brightness')" class="genie-toggle bg-black/50 border border-rogBorder p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-sun text-amber-400 text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">LOCK BRIGHT</span>
+                        <span class="status-txt text-[9px] text-gray-400">OFF</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'AirTriggers L/R')" class="genie-toggle bg-rogRed/20 border border-rogRed p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-hand-pointer text-rogCyan text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">AIR TRIGGERS</span>
+                        <span class="status-txt text-[9px] text-rogRed font-bold">L1 / R1 READY</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'Dual Wi-Fi + Data')" class="genie-toggle bg-rogRed/20 border border-rogRed p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-wifi text-emerald-400 text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">HYPER-NET</span>
+                        <span class="status-txt text-[9px] text-rogRed font-bold">LOW PING</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'Bypass Charging')" class="genie-toggle bg-black/50 border border-rogBorder p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-plug-circle-bolt text-amber-400 text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">DIRECT POWER</span>
+                        <span class="status-txt text-[9px] text-gray-400">COOL BATTERY</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'Scout Mode Audio')" class="genie-toggle bg-black/50 border border-rogBorder p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-ear-listen text-purple-400 text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">SCOUT AUDIO</span>
+                        <span class="status-txt text-[9px] text-gray-400">STEP BOOST</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'Screen Recorder 120FPS')" class="genie-toggle bg-black/50 border border-rogBorder p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-video text-rogRed text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">REC 120FPS</span>
+                        <span class="status-txt text-[9px] text-gray-400">OFF</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'Background Mode')" class="genie-toggle bg-black/50 border border-rogBorder p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-layer-group text-rogCyan text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">AUTO RUN BG</span>
+                        <span class="status-txt text-[9px] text-gray-400">OFF</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'Key Mapping Macro')" class="genie-toggle bg-rogRed/20 border border-rogRed p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-keyboard text-amber-400 text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">KEY MAPPING</span>
+                        <span class="status-txt text-[9px] text-rogRed font-bold">ACTIVE</span>
+                    </button>
+                    <button onclick="toggleFeature(this, 'Edge Mistouch Guard')" class="genie-toggle bg-rogRed/20 border border-rogRed p-2.5 rog-cut-sm flex flex-col items-center gap-1 text-center transition">
+                        <i class="fa-solid fa-shield-halved text-emerald-400 text-base"></i>
+                        <span class="font-orbitron text-[11px] font-bold">ANTI-MISTOUCH</span>
+                        <span class="status-txt text-[9px] text-rogRed font-bold">ACTIVE</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ROG VOICE CHANGER & MACRO ENGINE -->
+            <div class="bg-rogPanel border border-rogBorder p-4 rog-cut">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-orbitron font-bold text-sm text-white flex items-center gap-2">
+                        <i class="fa-solid fa-microphone-lines text-rogRed"></i> ROG VOICE CHANGER & QUICK MACRO
+                    </h2>
+                    <span id="voice-status" class="text-[10px] font-orbitron text-rogCyan font-bold">VOICE: NORMAL</span>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    <button onclick="setVoiceMode('NORMAL', this)" class="voice-btn bg-rogRed/20 border border-rogRed py-2 px-1 rog-cut-sm font-orbitron text-[10px] font-bold text-white">NORMAL</button>
+                    <button onclick="setVoiceMode('CYBORG', this)" class="voice-btn bg-black/50 border border-rogBorder py-2 px-1 rog-cut-sm font-orbitron text-[10px] text-gray-300">CYBORG</button>
+                    <button onclick="setVoiceMode('ANIME GIRL', this)" class="voice-btn bg-black/50 border border-rogBorder py-2 px-1 rog-cut-sm font-orbitron text-[10px] text-gray-300">ANIME</button>
+                    <button onclick="setVoiceMode('DEEP DEMON', this)" class="voice-btn bg-black/50 border border-rogBorder py-2 px-1 rog-cut-sm font-orbitron text-[10px] text-gray-300">DEMON</button>
+                    <button onclick="setVoiceMode('COMMANDER', this)" class="voice-btn bg-black/50 border border-rogBorder py-2 px-1 rog-cut-sm font-orbitron text-[10px] text-gray-300">TACTICAL</button>
+                    <button onclick="triggerMacroCombo()" class="bg-rogCyan/20 border border-rogCyan py-2 px-1 rog-cut-sm font-orbitron text-[10px] font-bold text-rogCyan">RUN MACRO</button>
+                </div>
+            </div>
+
+            <!-- UNIVERSAL ALL-GAME CUSTOM PROFILE MANAGER (NO BYPASS / SAFE) -->
+            <div class="bg-rogPanel border border-rogBorder p-4 rog-cut">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 class="font-orbitron font-bold text-sm text-white flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-rogRed"></i> ALL GAMES PROFILE (100% AMAN / NO BYPASS)
+                    </h2>
+                    <button onclick="openAddGameModal()" class="bg-rogCyan/20 hover:bg-rogCyan/30 border border-rogCyan text-rogCyan font-orbitron font-bold text-[11px] px-2.5 py-1 rog-cut-sm">
+                        + TAMBAH GAME
+                    </button>
+                </div>
+                <p class="text-xs text-gray-400 mb-3">
+                    Berjalan di lapisan sistem Android XSO tanpa memodifikasi APK/OBB atau bypass pihak ketiga. Aman dari ban!
+                </p>
+
+                <!-- Game List -->
+                <div id="game-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: TOUCH SENSITIVITY & AIM STABILIZER -->
+        <div id="panel-sensi" class="tab-panel hidden space-y-4">
+            <div class="bg-rogPanel border border-rogBorder p-4 rog-cut space-y-4">
+                <div class="flex items-center justify-between border-b border-rogBorder pb-2.5">
+                    <div>
+                        <h2 class="font-orbitron font-bold text-sm text-white flex items-center gap-2">
+                            <i class="fa-solid fa-crosshairs text-rogRed"></i> TOUCH SENSITIVITY & AIM STABILIZER
+                        </h2>
+                        <p class="text-xs text-gray-400">Atur kelicinan layar, respon sentuhan, dan peredam getaran aim (Micro-Jitter Stabilizer).</p>
+                    </div>
+                    <button onclick="resetSensi()" class="text-xs font-orbitron text-rogCyan hover:underline">RESET</button>
+                </div>
+
+                <!-- Preset Buttons -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="applySensiPreset('HEADSHOT')" class="bg-black/60 hover:border-rogRed border border-rogBorder p-2 rog-cut-sm text-center">
+                        <div class="font-orbitron text-xs font-bold text-rogRed">SUPER LICIN</div>
+                        <div class="text-[10px] text-gray-400">Fast Drag / Flick</div>
+                    </button>
+                    <button onclick="applySensiPreset('STABLE')" class="bg-black/60 hover:border-rogCyan border border-rogBorder p-2 rog-cut-sm text-center">
+                        <div class="font-orbitron text-xs font-bold text-rogCyan">AIM LOCK STABIL</div>
+                        <div class="text-[10px] text-gray-400">Anti-Goyang Recoil</div>
+                    </button>
+                    <button onclick="applySensiPreset('PRO')" class="bg-black/60 hover:border-amber-400 border border-rogBorder p-2 rog-cut-sm text-center">
+                        <div class="font-orbitron text-xs font-bold text-amber-400">ROG PRO XSO</div>
+                        <div class="text-[10px] text-gray-400">720Hz Touch Sampling</div>
+                    </button>
+                </div>
+
+                <!-- Sliders -->
+                <div class="space-y-4 pt-1">
+                    <div>
+                        <div class="flex justify-between text-xs font-orbitron mb-1">
+                            <span class="text-gray-200">KELICINAN LAYAR (TOUCH GLIDE MULTIPLIER)</span>
+                            <span id="val-glide" class="text-rogRed font-bold">1.85x (LICIN)</span>
+                        </div>
+                        <input type="range" id="slider-glide" min="50" max="300" value="185" class="w-full" oninput="updateSensi()">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-orbitron mb-1">
+                            <span class="text-gray-200">AIM STABILIZER (PEREDAM GETARAN TANGAN)</span>
+                            <span id="val-aimstab" class="text-rogCyan font-bold">82%</span>
+                        </div>
+                        <input type="range" id="slider-aimstab" min="0" max="100" value="82" class="w-full cyan-slider" oninput="updateSensi()">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-orbitron mb-1">
+                            <span class="text-gray-200">TOUCH RESPONSE SPEED (DELAY REDUCTION)</span>
+                            <span id="val-touchresp" class="text-emerald-400 font-bold">1.2 ms (720Hz)</span>
+                        </div>
+                        <input type="range" id="slider-touchresp" min="1" max="100" value="95" class="w-full" oninput="updateSensi()">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <div class="flex justify-between text-xs font-orbitron mb-1">
+                                <span class="text-gray-300">SUMBU X (HORIZONTAL)</span>
+                                <span id="val-axisx" class="text-white font-bold">145%</span>
+                            </div>
+                            <input type="range" id="slider-axisx" min="50" max="250" value="145" class="w-full" oninput="updateSensi()">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-orbitron mb-1">
+                                <span class="text-gray-300">SUMBU Y (VERTICAL DRAG)</span>
+                                <span id="val-axisy" class="text-white font-bold">170%</span>
+                            </div>
+                            <input type="range" id="slider-axisy" min="50" max="250" value="170" class="w-full cyan-slider" oninput="updateSensi()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: REAL-TIME VISUAL GRAPHICS CUSTOMIZER -->
+        <div id="panel-gfx" class="tab-panel hidden space-y-4">
+            <div class="bg-rogPanel border border-rogBorder p-4 rog-cut space-y-4">
+                <div class="flex items-center justify-between border-b border-rogBorder pb-2.5">
+                    <div>
+                        <h2 class="font-orbitron font-bold text-sm text-white flex items-center gap-2">
+                            <i class="fa-solid fa-eye text-rogCyan"></i> REAL-TIME IN-GAME VISUAL GRAPHICS
+                        </h2>
+                        <p class="text-xs text-gray-400">Ubah warna, ketajaman, HDR, dan kecerahan layar game secara langsung saat bermain!</p>
+                    </div>
+                    <button onclick="resetGfx()" class="text-xs font-orbitron text-rogRed hover:underline">DEFAULT</button>
+                </div>
+
+                <!-- Visual Shader Presets -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button onclick="applyGfxPreset('NORMAL')" class="bg-black/60 border border-rogBorder hover:border-white p-2 rog-cut-sm text-center">
+                        <div class="font-orbitron text-xs font-bold text-white">ORIGINAL</div>
+                        <div class="text-[10px] text-gray-400">Standar Layar</div>
+                    </button>
+                    <button onclick="applyGfxPreset('HDR')" class="bg-black/60 border border-rogBorder hover:border-rogRed p-2 rog-cut-sm text-center">
+                        <div class="font-orbitron text-xs font-bold text-rogRed">ULTRA HDR+</div>
+                        <div class="text-[10px] text-gray-400">Warna Tajam & Hidup</div>
+                    </button>
+                    <button onclick="applyGfxPreset('NIGHT')" class="bg-black/60 border border-rogBorder hover:border-emerald-400 p-2 rog-cut-sm text-center">
+                        <div class="font-orbitron text-xs font-bold text-emerald-400">NIGHT HUNTER</div>
+                        <div class="text-[10px] text-gray-400">Musuh Gelap Terlihat</div>
+                    </button>
+                    <button onclick="applyGfxPreset('ESPORT')" class="bg-black/60 border border-rogBorder hover:border-rogCyan p-2 rog-cut-sm text-center">
+                        <div class="font-orbitron text-xs font-bold text-rogCyan">E-SPORT CLEAR</div>
+                        <div class="text-[10px] text-gray-400">Kontras Tinggi Anti-Silau</div>
+                    </button>
+                    <button onclick="applyGfxPreset('VIBRANT')" class="bg-black/60 border border-rogBorder hover:border-amber-400 p-2 rog-cut-sm text-center">
+                        <div class="font-orbitron text-xs font-bold text-amber-400">SUPER COLOR</div>
+                        <div class="text-[10px] text-gray-400">Saturasi Maksimal</div>
+                    </button>
+                    <button onclick="applyGfxPreset('CINEMA')" class="bg-black/60 border border-rogBorder hover:border-purple-400 p-2 rog-cut-sm text-center">
+                        <div class="font-orbitron text-xs font-bold text-purple-400">AMOLED PRO</div>
+                        <div class="text-[10px] text-gray-400">Hitam Pekat & Tajam</div>
+                    </button>
+                </div>
+
+                <!-- Custom Visual Sliders -->
+                <div class="space-y-3">
+                    <div>
+                        <div class="flex justify-between text-xs font-orbitron mb-1">
+                            <span class="text-gray-200">SATURASI WARNA (VIBRANCE)</span>
+                            <span id="val-sat" class="text-rogRed font-bold">125%</span>
+                        </div>
+                        <input type="range" id="gfx-sat" min="50" max="220" value="125" class="w-full" oninput="updateVisualGraphics()">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-orbitron mb-1">
+                            <span class="text-gray-200">KONTRAS & BAYANGAN (CONTRAST)</span>
+                            <span id="val-con" class="text-rogCyan font-bold">115%</span>
+                        </div>
+                        <input type="range" id="gfx-con" min="70" max="180" value="115" class="w-full cyan-slider" oninput="updateVisualGraphics()">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-orbitron mb-1">
+                            <span class="text-gray-200">KECERAHAN GAMMA (BRIGHTNESS)</span>
+                            <span id="val-bri" class="text-amber-400 font-bold">105%</span>
+                        </div>
+                        <input type="range" id="gfx-bri" min="60" max="160" value="105" class="w-full" oninput="updateVisualGraphics()">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-orbitron mb-1">
+                            <span class="text-gray-200">SHARPENING / DETAIL TEKSTUR</span>
+                            <span id="val-sharp" class="text-emerald-400 font-bold">HIGH (1080P HD)</span>
+                        </div>
+                        <select id="gfx-res" onchange="updateVisualGraphics()" class="w-full bg-black/80 border border-rogBorder text-white text-xs font-orbitron p-2 rounded">
+                            <option value="720P SMOOTH">720P SMOOTH (MAX FPS)</option>
+                            <option value="1080P HD" selected>1080P FHD+ (BALANCED HDR)</option>
+                            <option value="1440P ULTRA">1440P QHD+ (SUPER CRISP)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: CUSTOM CROSSHAIR GENERATOR -->
+        <div id="panel-crosshair" class="tab-panel hidden space-y-4">
+            <div class="bg-rogPanel border border-rogBorder p-4 rog-cut space-y-4">
+                <div class="flex items-center justify-between border-b border-rogBorder pb-2.5">
+                    <div>
+                        <h2 class="font-orbitron font-bold text-sm text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye text-rogRed"></i> CUSTOM PRO CROSSHAIR OVERLAY
+                        </h2>
+                        <p class="text-xs text-gray-400">Aktifkan crosshair melayang di tengah layar untuk semua game FPS / Battle Royale.</p>
+                    </div>
+                    <button id="btn-toggle-crosshair" onclick="toggleCrosshair()" class="bg-rogRed text-white font-orbitron font-bold text-xs px-3 py-1.5 rog-cut-sm shadow-rog-glow">
+                        AKTIFKAN
+                    </button>
+                </div>
+
+                <!-- Shape Selection -->
+                <div>
+                    <label class="block text-xs font-orbitron text-gray-300 mb-2">PILIH BENTUK CROSSHAIR:</label>
+                    <div class="grid grid-cols-5 gap-2">
+                        <button onclick="setCrosshairShape('dot')" class="ch-shape bg-black/60 border border-rogRed p-2 rounded flex flex-col items-center gap-1">
+                            <span class="w-3 h-3 rounded-full bg-rogRed inline-block"></span>
+                            <span class="text-[10px] font-orbitron">DOT</span>
+                        </button>
+                        <button onclick="setCrosshairShape('plus')" class="ch-shape bg-black/60 border border-rogBorder p-2 rounded flex flex-col items-center gap-1">
+                            <i class="fa-solid fa-plus text-white text-xs"></i>
+                            <span class="text-[10px] font-orbitron">PLUS</span>
+                        </button>
+                        <button onclick="setCrosshairShape('circle')" class="ch-shape bg-black/60 border border-rogBorder p-2 rounded flex flex-col items-center gap-1">
+                            <i class="fa-regular fa-circle-dot text-white text-xs"></i>
+                            <span class="text-[10px] font-orbitron">CIRCLE</span>
+                        </button>
+                        <button onclick="setCrosshairShape('rog')" class="ch-shape bg-black/60 border border-rogBorder p-2 rounded flex flex-col items-center gap-1">
+                            <i class="fa-solid fa-crosshairs text-rogRed text-xs"></i>
+                            <span class="text-[10px] font-orbitron">ROG X</span>
+                        </button>
+                        <button onclick="setCrosshairShape('tshape')" class="ch-shape bg-black/60 border border-rogBorder p-2 rounded flex flex-col items-center gap-1">
+                            <span class="font-orbitron font-bold text-xs text-white">┬</span>
+                            <span class="text-[10px] font-orbitron">T-AIM</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Color Picker -->
+                <div>
+                    <label class="block text-xs font-orbitron text-gray-300 mb-2">WARNA CROSSHAIR:</label>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <button onclick="setCrosshairColor('#ff003c')" class="w-7 h-7 rounded-full bg-[#ff003c] border-2 border-white"></button>
+                        <button onclick="setCrosshairColor('#00f0ff')" class="w-7 h-7 rounded-full bg-[#00f0ff] border border-white/40"></button>
+                        <button onclick="setCrosshairColor('#00ff66')" class="w-7 h-7 rounded-full bg-[#00ff66] border border-white/40"></button>
+                        <button onclick="setCrosshairColor('#ffea00')" class="w-7 h-7 rounded-full bg-[#ffea00] border border-white/40"></button>
+                        <button onclick="setCrosshairColor('#ffffff')" class="w-7 h-7 rounded-full bg-[#ffffff] border border-white/40"></button>
+                        <button onclick="setCrosshairColor('#d946ef')" class="w-7 h-7 rounded-full bg-[#d946ef] border border-white/40"></button>
+                        <input type="color" id="ch-custom-color" value="#ff003c" onchange="setCrosshairColor(this.value)" class="w-8 h-8 bg-transparent border-0 cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Size, Thickness, Opacity Sliders -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <div class="flex justify-between text-xs font-orbitron mb-1">
+                            <span>UKURAN</span>
+                            <span id="ch-size-val" class="text-rogCyan">24px</span>
+                        </div>
+                        <input type="range" id="ch-size" min="8" max="64" value="24" class="w-full cyan-slider" oninput="renderCrosshair()">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-orbitron mb-1">
+                            <span>KETEBALAN</span>
+                            <span id="ch-thick-val" class="text-rogRed">2px</span>
+                        </div>
+                        <input type="range" id="ch-thick" min="1" max="8" value="2" class="w-full" oninput="renderCrosshair()">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-orbitron mb-1">
+                            <span>TRANSPARANSI</span>
+                            <span id="ch-op-val" class="text-emerald-400">100%</span>
+                        </div>
+                        <input type="range" id="ch-op" min="20" max="100" value="100" class="w-full" oninput="renderCrosshair()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FLOATING WINDOW OVERLAY (JENDELA MELAYANG ALA ROG GAME GENIE) -->
+    <div id="floating-panel" class="fixed top-20 right-3 z-50 w-72 bg-[#0c0c14]/95 border-2 border-rogRed rog-cut shadow-2xl backdrop-blur-md hidden">
+        <!-- Draggable Header -->
+        <div id="floating-header" class="bg-gradient-to-r from-rogRed to-red-900 px-3 py-1.5 flex items-center justify-between cursor-move">
+            <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-grip-vertical text-white/70 text-xs"></i>
+                <span class="font-orbitron font-black text-[11px] text-white tracking-wider">RMDS TURBO • REYMODZ</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="minimizeFloating()" class="text-white hover:text-black text-xs px-1" title="Minimize">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <button onclick="toggleFloatingWindow()" class="text-white hover:text-black text-xs px-1" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Floating Body (Expandable) -->
+        <div id="floating-body" class="p-3 space-y-3 text-xs">
+            <!-- Mini Telemetry -->
+            <div class="flex justify-between items-center bg-black/70 px-2 py-1 rounded border border-white/10 font-orbitron text-[10px]">
+                <span class="text-emerald-400">FPS: <b id="float-fps">120</b></span>
+                <span class="text-rogCyan">CPU: <b id="float-cpu">88%</b></span>
+                <span class="text-amber-400">TEMP: <b id="float-temp">37°C</b></span>
+            </div>
+
+            <!-- Quick Mode Switch -->
+            <div class="grid grid-cols-3 gap-1 font-orbitron text-[10px]">
+                <button onclick="setPerfMode('ULTRA')" class="bg-black/60 border border-white/15 py-1 rounded hover:border-emerald-400 text-emerald-400">ECO</button>
+                <button onclick="setPerfMode('DYNAMIC')" class="bg-black/60 border border-white/15 py-1 rounded hover:border-rogCyan text-rogCyan">BAL</button>
+                <button onclick="setPerfMode('X-MODE')" class="bg-rogRed/30 border border-rogRed py-1 rounded text-white font-bold">X-MODE</button>
+            </div>
+
+            <!-- Live Sensitivity & Aim Stabilizer Sliders inside Floating Window -->
+            <div class="bg-black/50 p-2 rounded border border-white/10 space-y-2">
+                <div>
+                    <div class="flex justify-between text-[10px] font-orbitron">
+                        <span class="text-gray-300">KELICINAN LAYAR</span>
+                        <span id="float-glide-val" class="text-rogRed font-bold">1.85x</span>
+                    </div>
+                    <input type="range" id="float-slider-glide" min="50" max="300" value="185" class="w-full" oninput="syncFloatSensi(this.value)">
+                </div>
+                <div>
+                    <div class="flex justify-between text-[10px] font-orbitron">
+                        <span class="text-gray-300">AIM STABILIZER</span>
+                        <span id="float-stab-val" class="text-rogCyan font-bold">82%</span>
+                    </div>
+                    <input type="range" id="float-slider-stab" min="0" max="100" value="82" class="w-full cyan-slider" oninput="syncFloatStab(this.value)">
+                </div>
+            </div>
+
+            <!-- Live Visual Graphics Switch inside Floating Window -->
+            <div>
+                <div class="text-[10px] font-orbitron text-gray-400 mb-1">GRAFIK VISUAL GAME LIVE:</div>
+                <div class="grid grid-cols-4 gap-1 font-orbitron text-[9px]">
+                    <button onclick="applyGfxPreset('NORMAL')" class="bg-black/70 border border-white/20 py-1 rounded text-white">NORM</button>
+                    <button onclick="applyGfxPreset('HDR')" class="bg-rogRed/20 border border-rogRed py-1 rounded text-rogRed font-bold">HDR+</button>
+                    <button onclick="applyGfxPreset('NIGHT')" class="bg-emerald-500/20 border border-emerald-400 py-1 rounded text-emerald-400">NIGHT</button>
+                    <button onclick="applyGfxPreset('ESPORT')" class="bg-rogCyan/20 border border-rogCyan py-1 rounded text-rogCyan">PRO</button>
+                </div>
+            </div>
+
+            <!-- Crosshair & Quick Actions inside Floating Window -->
+            <div class="grid grid-cols-3 gap-1 pt-1">
+                <button onclick="toggleCrosshair()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-orbitron font-bold text-[9px] py-1.5 rounded flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-crosshairs text-rogRed"></i> AIM
+                </button>
+                <button onclick="takeQuickScreenshot()" class="bg-amber-500/20 border border-amber-400 text-amber-400 font-orbitron font-bold text-[9px] py-1.5 rounded flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-camera"></i> SNAP
+                </button>
+                <button onclick="triggerBoostToast()" class="bg-rogRed/20 border border-rogRed text-rogRed font-orbitron font-bold text-[9px] py-1.5 rounded flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-rocket"></i> BOOST
+                </button>
+            </div>
+
+            <!-- Quick Feature Toggles inside Floating Window -->
+            <div class="grid grid-cols-3 gap-1 pt-1 border-t border-white/10 font-orbitron text-[8px]">
+                <button onclick="toggleFloatQuickPill(this, 'NO ALERTS')" class="bg-rogRed/20 border border-rogRed text-rogRed py-1 rounded font-bold">NO ALERT</button>
+                <button onclick="toggleFloatQuickPill(this, 'AIR TRIGGER')" class="bg-rogRed/20 border border-rogRed text-rogRed py-1 rounded font-bold">AIR L/R</button>
+                <button onclick="toggleFloatQuickPill(this, 'SCOUT AUDIO')" class="bg-black/60 border border-white/15 text-gray-300 py-1 rounded">SCOUT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MINIMIZED FLOATING BUBBLE ICON (Anime RMDS V1 Mini Bubble) -->
+    <button id="floating-bubble" onclick="restoreFloating()" class="fixed bottom-20 right-4 z-50 w-12 h-12 rounded-full bg-rogRed border-2 border-white shadow-rog-glow flex items-center justify-center hidden animate-bounce" title="Buka RMDS Turbo Floating">
+        <span class="font-orbitron font-black text-[10px] text-white leading-tight text-center">RMDS<br>V1</span>
+    </button>
+
+    <!-- ADD CUSTOM GAME MODAL -->
+    <div id="add-game-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-rogPanel border border-rogRed p-4 w-full max-w-sm rog-cut space-y-3">
+            <h3 class="font-orbitron font-bold text-sm text-white">TAMBAH GAME CUSTOM (ALL GAMES)</h3>
+            <input type="text" id="new-game-name" placeholder="Nama Game (contoh: Free Fire, PUBG, MLBB...)" class="w-full bg-black border border-rogBorder text-white text-xs p-2.5 rounded focus:border-rogRed outline-none">
+            <select id="new-game-genre" class="w-full bg-black border border-rogBorder text-white text-xs p-2.5 rounded">
+                <option value="FPS / Shooter">FPS / Battle Royale</option>
+                <option value="MOBA / Action">MOBA / Action RPG</option>
+                <option value="Racing / Sports">Racing / Open World</option>
+            </select>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeAddGameModal()" class="px-3 py-1.5 text-xs font-orbitron text-gray-400">BATAL</button>
+                <button onclick="addNewGame()" class="bg-rogRed text-white px-4 py-1.5 text-xs font-orbitron font-bold rog-cut-sm">SIMPAN GAME</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-black/90 border border-rogRed text-white px-4 py-2 rog-cut-sm shadow-rog-glow font-orbitron text-xs pointer-events-none opacity-0 transition-opacity duration-300 flex items-center gap-2">
+        <i class="fa-solid fa-bolt text-rogRed"></i>
+        <span id="toast-msg">RMDS TURBO READY</span>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-rogPanel border-t border-rogBorder py-2.5 px-4 text-center text-[11px] text-gray-400 font-orbitron">
+        <span>RMDS TURBO V1 • POWERED BY <strong class="text-rogRed">REYMODZ</strong> • ANDROID XSO COMPATIBLE</span>
+    </footer>
+
+    <script>
+        // ================= APP STATE =================
+        const state = {
+            perfMode: 'X-MODE',
+            glide: 1.85,
+            aimStab: 82,
+            crosshairActive: false,
+            chShape: 'dot',
+            chColor: '#ff003c',
+            activeGame: 'ALL GAMES (UNIVERSAL)',
+            games: [
+                { name: 'Free Fire MAX', genre: 'Battle Royale', mode: 'X-MODE', sensi: '2.10x', gfx: 'HDR+' },
+                { name: 'PUBG Mobile', genre: 'FPS / BR', mode: 'X-MODE', sensi: '1.85x', gfx: 'NIGHT' },
+                { name: 'Mobile Legends', genre: 'MOBA', mode: 'X-MODE', sensi: '1.60x', gfx: 'ESPORT' },
+                { name: 'Call of Duty Mobile', genre: 'FPS', mode: 'X-MODE', sensi: '1.95x', gfx: 'HDR+' },
+                { name: 'Blood Strike / Delta Force', genre: 'FPS', mode: 'X-MODE', sensi: '2.00x', gfx: 'ESPORT' },
+                { name: 'Genshin / Wuthering', genre: 'Open World', mode: 'DYNAMIC', sensi: '1.40x', gfx: 'HDR+' }
+            ]
+        };
+
+        // ================= INITIALIZATION & PERSISTENT STORAGE =================
+        function saveAppState() {
+            try {
+                const payload = {
+                    perfMode: state.perfMode,
+                    glide: document.getElementById('slider-glide').value,
+                    aimStab: document.getElementById('slider-aimstab').value,
+                    touchResp: document.getElementById('slider-touchresp').value,
+                    axisX: document.getElementById('slider-axisx').value,
+                    axisY: document.getElementById('slider-axisy').value,
+                    gfxSat: document.getElementById('gfx-sat').value,
+                    gfxCon: document.getElementById('gfx-con').value,
+                    gfxBri: document.getElementById('gfx-bri').value,
+                    gfxRes: document.getElementById('gfx-res').value,
+                    crosshairActive: state.crosshairActive,
+                    chShape: state.chShape,
+                    chColor: state.chColor,
+                    chSize: document.getElementById('ch-size').value,
+                    chThick: document.getElementById('ch-thick').value,
+                    chOp: document.getElementById('ch-op').value,
+                    activeGame: state.activeGame,
+                    games: state.games
+                };
+                localStorage.setItem('rmds_turbo_v1_state', JSON.stringify(payload));
+            } catch (e) {
+                console.warn('Storage save skipped:', e);
+            }
+        }
+
+        function loadAppState() {
+            try {
+                const raw = localStorage.getItem('rmds_turbo_v1_state');
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (data.perfMode) state.perfMode = data.perfMode;
+                if (data.glide) document.getElementById('slider-glide').value = data.glide;
+                if (data.aimStab) document.getElementById('slider-aimstab').value = data.aimStab;
+                if (data.touchResp) document.getElementById('slider-touchresp').value = data.touchResp;
+                if (data.axisX) document.getElementById('slider-axisx').value = data.axisX;
+                if (data.axisY) document.getElementById('slider-axisy').value = data.axisY;
+                if (data.gfxSat) document.getElementById('gfx-sat').value = data.gfxSat;
+                if (data.gfxCon) document.getElementById('gfx-con').value = data.gfxCon;
+                if (data.gfxBri) document.getElementById('gfx-bri').value = data.gfxBri;
+                if (data.gfxRes) document.getElementById('gfx-res').value = data.gfxRes;
+                if (data.chShape) state.chShape = data.chShape;
+                if (data.chColor) state.chColor = data.chColor;
+                if (data.chSize) document.getElementById('ch-size').value = data.chSize;
+                if (data.chThick) document.getElementById('ch-thick').value = data.chThick;
+                if (data.chOp) document.getElementById('ch-op').value = data.chOp;
+                if (data.activeGame) {
+                    state.activeGame = data.activeGame;
+                    document.getElementById('active-game-label').textContent = state.activeGame;
+                }
+                if (Array.isArray(data.games)) state.games = data.games;
+                if (data.crosshairActive) {
+                    state.crosshairActive = true;
+                    document.getElementById('global-crosshair').classList.remove('hidden');
+                    const btn = document.getElementById('btn-toggle-crosshair');
+                    btn.textContent = 'NONAKTIFKAN';
+                    btn.classList.replace('bg-rogRed', 'bg-emerald-600');
+                }
+            } catch (e) {
+                console.warn('Storage load skipped:', e);
+            }
+        }
+
+        // ================= PWA / ANDROID XSO APP MODE =================
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        function installOrFullscreenApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => {
+                    deferredPrompt = null;
+                });
+                showToast('MENGINSTAL RMDS TURBO KE ANDROID XSO...');
+                return;
+            }
+            const docEl = document.documentElement;
+            if (!document.fullscreenElement) {
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen().catch(() => {});
+                }
+                showToast('APP MODE LAYAR PENUH AKTIF!');
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+                showToast('KELUAR DARI MODE LAYAR PENUH');
+            }
+        }
+
+        // ================= TAB NAVIGATION =================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('panel-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-rogRed', 'text-white', 'shadow-rog-glow');
+                btn.classList.add('bg-black/40', 'text-gray-400');
+            });
+
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.classList.remove('bg-black/40', 'text-gray-400');
+            activeBtn.classList.add('bg-rogRed', 'text-white', 'shadow-rog-glow');
+        }
+
+        // ================= FLOATING WINDOW CONTROLS & DRAG =================
+        function toggleFloatingWindow() {
+            const panel = document.getElementById('floating-panel');
+            const bubble = document.getElementById('floating-bubble');
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                bubble.classList.add('hidden');
+                showToast('JENDELA MELAYANG RMDS TURBO AKTIF');
+            } else {
+                panel.classList.add('hidden');
+                bubble.classList.add('hidden');
+                showToast('JENDELA MELAYANG DITUTUP');
+            }
+        }
+
+        function minimizeFloating() {
+            document.getElementById('floating-panel').classList.add('hidden');
+            document.getElementById('floating-bubble').classList.remove('hidden');
+            showToast('MODE GELEMBUNG MELAYANG (MINIMIZED)');
+        }
+
+        function restoreFloating() {
+            document.getElementById('floating-bubble').classList.add('hidden');
+            document.getElementById('floating-panel').classList.remove('hidden');
+        }
+
+        function toggleFloatQuickPill(btn, label) {
+            const isActive = btn.classList.contains('bg-rogRed/20');
+            if (isActive) {
+                btn.className = 'bg-black/60 border border-white/15 text-gray-300 py-1 rounded';
+                showToast(label + ': NONAKTIF');
+            } else {
+                btn.className = 'bg-rogRed/20 border border-rogRed text-rogRed py-1 rounded font-bold';
+                showToast(label + ': AKTIF');
+            }
+        }
+
+        function takeQuickScreenshot() {
+            const flash = document.createElement('div');
+            flash.className = 'fixed inset-0 bg-white z-50 pointer-events-none transition-opacity duration-300';
+            document.body.appendChild(flash);
+            requestAnimationFrame(() => {
+                flash.style.opacity = '0';
+                setTimeout(() => flash.remove(), 320);
+            });
+            showToast('SCREENSHOT GAME TERSIMPAN KE GALERI XSO!');
+        }
+
+        // Draggable Floating Panel (Mouse & Touch)
+        (function initDraggable() {
+            const panel = document.getElementById('floating-panel');
+            const header = document.getElementById('floating-header');
+            let isDragging = false, offsetX = 0, offsetY = 0;
+
+            const startDrag = (clientX, clientY) => {
+                isDragging = true;
+                const rect = panel.getBoundingClientRect();
+                offsetX = clientX - rect.left;
+                offsetY = clientY - rect.top;
+                panel.style.right = 'auto';
+            };
+
+            const onDrag = (clientX, clientY) => {
+                if (!isDragging) return;
+                const maxX = window.innerWidth - panel.offsetWidth;
+                const maxY = window.innerHeight - panel.offsetHeight;
+                const x = Math.max(0, Math.min(maxX, clientX - offsetX));
+                const y = Math.max(0, Math.min(maxY, clientY - offsetY));
+                panel.style.left = x + 'px';
+                panel.style.top = y + 'px';
+            };
+
+            const endDrag = () => { isDragging = false; };
+
+            header.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => onDrag(e.clientX, e.clientY));
+            window.addEventListener('mouseup', endDrag);
+
+            header.addEventListener('touchstart', (e) => {
+                if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (isDragging && e.touches[0]) onDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchend', endDrag);
+        })();
+
+        // ================= ROG PERFORMANCE & GENIE FEATURES =================
+        function setPerfMode(mode, btnEl) {
+            state.perfMode = mode;
+            const badge = document.getElementById('mode-badge');
+            badge.textContent = mode + ' ACTIVE';
+
+            document.querySelectorAll('.perf-btn').forEach(b => {
+                b.classList.remove('bg-rogRed/20', 'border-2', 'border-rogRed', 'shadow-rog-glow');
+                b.classList.add('bg-black/50', 'border', 'border-rogBorder');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('bg-black/50', 'border', 'border-rogBorder');
+                btnEl.classList.add('bg-rogRed/20', 'border-2', 'border-rogRed', 'shadow-rog-glow');
+            }
+
+            if (mode === 'ULTRA') {
+                document.getElementById('cpu-val').textContent = '1.80 GHz';
+                document.getElementById('cpu-bar').style.width = '42%';
+                document.getElementById('gpu-val').textContent = '35%';
+                document.getElementById('gpu-bar').style.width = '35%';
+                document.getElementById('hz-val').textContent = '60 Hz';
+                document.getElementById('hz-bar').style.width = '45%';
+                document.getElementById('live-fps').textContent = '60 FPS';
+                document.getElementById('float-fps').textContent = '60';
+                document.getElementById('float-cpu').textContent = '42%';
+            } else if (mode === 'DYNAMIC') {
+                document.getElementById('cpu-val').textContent = '2.55 GHz';
+                document.getElementById('cpu-bar').style.width = '68%';
+                document.getElementById('gpu-val').textContent = '58%';
+                document.getElementById('gpu-bar').style.width = '58%';
+                document.getElementById('hz-val').textContent = '90 Hz';
+                document.getElementById('hz-bar').style.width = '70%';
+                document.getElementById('live-fps').textContent = '90 FPS';
+                document.getElementById('float-fps').textContent = '90';
+                document.getElementById('float-cpu').textContent = '68%';
+            } else {
+                document.getElementById('cpu-val').textContent = '3.20 GHz';
+                document.getElementById('cpu-bar').style.width = '92%';
+                document.getElementById('gpu-val').textContent = '84%';
+                document.getElementById('gpu-bar').style.width = '84%';
+                document.getElementById('hz-val').textContent = '144 Hz';
+                document.getElementById('hz-bar').style.width = '100%';
+                document.getElementById('live-fps').textContent = '120 FPS';
+                document.getElementById('float-fps').textContent = '120';
+                document.getElementById('float-cpu').textContent = '88%';
+            }
+            saveAppState();
+            showToast('ROG PERFORMANCE: ' + mode);
+        }
+
+        function toggleFeature(btn, name) {
+            if (name === 'Ram Cleaner') {
+                const freeRam = (6.2 + Math.random() * 1.4).toFixed(1);
+                document.getElementById('ram-val').textContent = freeRam + ' GB';
+                document.getElementById('ram-bar').style.width = '82%';
+                showToast('RAM DIBERSIHKAN! FREE: ' + freeRam + ' GB');
+                return;
+            }
+            const statusEl = btn.querySelector('.status-txt');
+            const isOn = btn.classList.contains('border-rogRed');
+            if (isOn) {
+                btn.classList.remove('bg-rogRed/20', 'border-rogRed');
+                btn.classList.add('bg-black/50', 'border-rogBorder');
+                if (statusEl) {
+                    statusEl.textContent = 'OFF';
+                    statusEl.className = 'status-txt text-[9px] text-gray-400';
+                }
+                showToast(name + ' DINONAKTIFKAN');
+            } else {
+                btn.classList.remove('bg-black/50', 'border-rogBorder');
+                btn.classList.add('bg-rogRed/20', 'border-rogRed');
+                if (statusEl) {
+                    statusEl.textContent = 'ACTIVE';
+                    statusEl.className = 'status-txt text-[9px] text-rogRed font-bold';
+                }
+                showToast(name + ' DIAKTIFKAN');
+            }
+        }
+
+        function setVoiceMode(mode, btn) {
+            document.querySelectorAll('.voice-btn').forEach(b => {
+                b.classList.remove('bg-rogRed/20', 'border-rogRed', 'font-bold', 'text-white');
+                b.classList.add('bg-black/50', 'border-rogBorder', 'text-gray-300');
+            });
+            btn.classList.remove('bg-black/50', 'border-rogBorder', 'text-gray-300');
+            btn.classList.add('bg-rogRed/20', 'border-rogRed', 'font-bold', 'text-white');
+            document.getElementById('voice-status').textContent = 'VOICE: ' + mode;
+            showToast('ROG VOICE CHANGER: ' + mode);
+        }
+
+        function triggerMacroCombo() {
+            showToast('QUICK MACRO COMBO EXECUTED (SAFE INPUT)');
+        }
+
+        function triggerBoostToast() {
+            const freeRam = (6.5 + Math.random() * 1.1).toFixed(1);
+            document.getElementById('ram-val').textContent = freeRam + ' GB';
+            showToast('TURBO BOOST! CACHE BERSIH & STABIL');
+        }
+
+        // ================= SENSITIVITY & AIM STABILIZER =================
+        function updateSensi() {
+            const glideRaw = parseInt(document.getElementById('slider-glide').value, 10);
+            const stabRaw = parseInt(document.getElementById('slider-aimstab').value, 10);
+            const respRaw = parseInt(document.getElementById('slider-touchresp').value, 10);
+            const axisX = document.getElementById('slider-axisx').value;
+            const axisY = document.getElementById('slider-axisy').value;
+
+            state.glide = (glideRaw / 100).toFixed(2);
+            state.aimStab = stabRaw;
+
+            const labelGlide = glideRaw >= 200 ? 'ULTRA LICIN' : (glideRaw >= 140 ? 'LICIN' : 'NORMAL');
+            document.getElementById('val-glide').textContent = `${state.glide}x (${labelGlide})`;
+            document.getElementById('val-aimstab').textContent = `${stabRaw}%`;
+
+            const msDelay = Math.max(0.8, (10 - (respRaw * 0.088))).toFixed(1);
+            const hzRate = respRaw > 85 ? '720Hz' : (respRaw > 50 ? '480Hz' : '240Hz');
+            document.getElementById('val-touchresp').textContent = `${msDelay} ms (${hzRate})`;
+            document.getElementById('val-axisx').textContent = `${axisX}%`;
+            document.getElementById('val-axisy').textContent = `${axisY}%`;
+
+            // Sync with Floating Window
+            document.getElementById('float-slider-glide').value = glideRaw;
+            document.getElementById('float-glide-val').textContent = `${state.glide}x`;
+            document.getElementById('float-slider-stab').value = stabRaw;
+            document.getElementById('float-stab-val').textContent = `${stabRaw}%`;
+
+            saveAppState();
+        }
+
+        function syncFloatSensi(val) {
+            document.getElementById('slider-glide').value = val;
+            updateSensi();
+        }
+
+        function syncFloatStab(val) {
+            document.getElementById('slider-aimstab').value = val;
+            updateSensi();
+        }
+
+        function applySensiPreset(type) {
+            if (type === 'HEADSHOT') {
+                document.getElementById('slider-glide').value = 235;
+                document.getElementById('slider-aimstab').value = 78;
+                document.getElementById('slider-axisx').value = 175;
+                document.getElementById('slider-axisy').value = 215;
+                showToast('PRESET: SUPER LICIN (FAST DRAG HEADSHOT)');
+            } else if (type === 'STABLE') {
+                document.getElementById('slider-glide').value = 155;
+                document.getElementById('slider-aimstab').value = 96;
+                document.getElementById('slider-axisx').value = 130;
+                document.getElementById('slider-axisy').value = 140;
+                showToast('PRESET: AIM LOCK STABILIZER (96%)');
+            } else {
+                document.getElementById('slider-glide').value = 195;
+                document.getElementById('slider-aimstab').value = 88;
+                document.getElementById('slider-touchresp').value = 100;
+                document.getElementById('slider-axisx').value = 160;
+                document.getElementById('slider-axisy').value = 185;
+                showToast('PRESET: ROG PRO XSO 720Hz');
+            }
+            updateSensi();
+        }
+
+        function resetSensi() {
+            document.getElementById('slider-glide').value = 150;
+            document.getElementById('slider-aimstab').value = 70;
+            document.getElementById('slider-touchresp').value = 80;
+            document.getElementById('slider-axisx').value = 120;
+            document.getElementById('slider-axisy').value = 120;
+            updateSensi();
+            showToast('SENSITIVITAS DIKEMBALIKAN KE DEFAULT');
+        }
+
+        // ================= REAL-TIME VISUAL GRAPHICS =================
+        function updateVisualGraphics() {
+            const sat = document.getElementById('gfx-sat').value;
+            const con = document.getElementById('gfx-con').value;
+            const bri = document.getElementById('gfx-bri').value;
+            const res = document.getElementById('gfx-res').value;
+
+            document.getElementById('val-sat').textContent = sat + '%';
+            document.getElementById('val-con').textContent = con + '%';
+            document.getElementById('val-bri').textContent = bri + '%';
+            document.getElementById('val-sharp').textContent = res;
+
+            const filterStr = `saturate(${sat}%) contrast(${con}%) brightness(${bri}%)`;
+            const previewBox = document.getElementById('game-preview-box');
+            if (previewBox) previewBox.style.filter = filterStr;
+            document.documentElement.style.filter = filterStr;
+
+            saveAppState();
+        }
+
+        function applyGfxPreset(preset) {
+            if (preset === 'NORMAL') {
+                document.getElementById('gfx-sat').value = 100;
+                document.getElementById('gfx-con').value = 100;
+                document.getElementById('gfx-bri').value = 100;
+            } else if (preset === 'HDR') {
+                document.getElementById('gfx-sat').value = 155;
+                document.getElementById('gfx-con').value = 128;
+                document.getElementById('gfx-bri').value = 108;
+            } else if (preset === 'NIGHT') {
+                document.getElementById('gfx-sat').value = 120;
+                document.getElementById('gfx-con').value = 110;
+                document.getElementById('gfx-bri').value = 138;
+            } else if (preset === 'ESPORT') {
+                document.getElementById('gfx-sat').value = 140;
+                document.getElementById('gfx-con').value = 135;
+                document.getElementById('gfx-bri').value = 112;
+            } else if (preset === 'VIBRANT') {
+                document.getElementById('gfx-sat').value = 185;
+                document.getElementById('gfx-con').value = 120;
+                document.getElementById('gfx-bri').value = 105;
+            } else if (preset === 'CINEMA') {
+                document.getElementById('gfx-sat').value = 130;
+                document.getElementById('gfx-con').value = 142;
+                document.getElementById('gfx-bri').value = 96;
+            }
+            updateVisualGraphics();
+            showToast('GRAFIK VISUAL LIVE: ' + preset);
+        }
+
+        function resetGfx() {
+            applyGfxPreset('NORMAL');
+        }
+
+        // ================= CUSTOM CROSSHAIR OVERLAY =================
+        function toggleCrosshair() {
+            state.crosshairActive = !state.crosshairActive;
+            const overlay = document.getElementById('global-crosshair');
+            const btn = document.getElementById('btn-toggle-crosshair');
+
+            if (state.crosshairActive) {
+                overlay.classList.remove('hidden');
+                btn.textContent = 'NONAKTIFKAN';
+                btn.classList.remove('bg-rogRed');
+                btn.classList.add('bg-emerald-600');
+                renderCrosshair();
+                showToast('CUSTOM CROSSHAIR AKTIF!');
+            } else {
+                overlay.classList.add('hidden');
+                btn.textContent = 'AKTIFKAN';
+                btn.classList.remove('bg-emerald-600');
+                btn.classList.add('bg-rogRed');
+                showToast('CUSTOM CROSSHAIR DIMATIKAN');
+            }
+            saveAppState();
+        }
+
+        function setCrosshairShape(shape) {
+            state.chShape = shape;
+            renderCrosshair();
+            saveAppState();
+        }
+
+        function setCrosshairColor(color) {
+            state.chColor = color;
+            renderCrosshair();
+            saveAppState();
+        }
+
+        function renderCrosshair() {
+            const size = parseInt(document.getElementById('ch-size').value, 10);
+            const thick = parseInt(document.getElementById('ch-thick').value, 10);
+            const op = parseInt(document.getElementById('ch-op').value, 10) / 100;
+            const c = state.chColor;
+
+            document.getElementById('ch-size-val').textContent = size + 'px';
+            document.getElementById('ch-thick-val').textContent = thick + 'px';
+            document.getElementById('ch-op-val').textContent = Math.round(op * 100) + '%';
+
+            const container = document.getElementById('crosshair-render');
+            container.style.opacity = op;
+
+            let svg = '';
+            if (state.chShape === 'dot') {
+                svg = `<svg width="${size}" height="${size}" viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="${Math.max(2, thick * 1.5)}" fill="${c}" stroke="#000" stroke-width="1"/>
+                </svg>`;
+            } else if (state.chShape === 'plus') {
+                svg = `<svg width="${size}" height="${size}" viewBox="0 0 40 40">
+                    <line x1="20" y1="4" x2="20" y2="36" stroke="${c}" stroke-width="${thick}"/>
+                    <line x1="4" y1="20" x2="36" y2="20" stroke="${c}" stroke-width="${thick}"/>
+                </svg>`;
+            } else if (state.chShape === 'circle') {
+                svg = `<svg width="${size}" height="${size}" viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="14" fill="none" stroke="${c}" stroke-width="${thick}"/>
+                    <circle cx="20" cy="20" r="2" fill="${c}"/>
+                </svg>`;
+            } else if (state.chShape === 'rog') {
+                svg = `<svg width="${size}" height="${size}" viewBox="0 0 40 40">
+                    <polygon points="20,4 36,20 20,36 4,20" fill="none" stroke="${c}" stroke-width="${thick}"/>
+                    <circle cx="20" cy="20" r="2.5" fill="${c}"/>
+                </svg>`;
+            } else {
+                svg = `<svg width="${size}" height="${size}" viewBox="0 0 40 40">
+                    <line x1="6" y1="16" x2="34" y2="16" stroke="${c}" stroke-width="${thick}"/>
+                    <line x1="20" y1="16" x2="20" y2="34" stroke="${c}" stroke-width="${thick}"/>
+                </svg>`;
+            }
+            container.innerHTML = svg;
+        }
+
+        // ================= ALL GAMES PROFILE MANAGER =================
+        function renderGameList() {
+            const listEl = document.getElementById('game-list');
+            listEl.innerHTML = state.games.map((g, idx) => `
+                <div class="bg-black/60 border border-rogBorder hover:border-rogRed p-3 rog-cut-sm flex items-center justify-between gap-2 transition">
+                    <div>
+                        <div class="font-orbitron font-bold text-xs text-white flex items-center gap-1.5">
+                            <i class="fa-solid fa-gamepad text-rogRed"></i> ${g.name}
+                        </div>
+                        <div class="text-[10px] text-gray-400 mt-0.5">
+                            ${g.genre} • <span class="text-rogCyan">${g.mode}</span> • SENSI <span class="text-amber-400">${g.sensi}</span>
+                        </div>
+                    </div>
+                    <button onclick="launchGameProfile(${idx})" class="bg-rogRed hover:bg-red-600 text-white font-orbitron font-bold text-[10px] px-2.5 py-1.5 rog-cut-sm shrink-0">
+                        BOOST & PLAY
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function launchGameProfile(idx) {
+            const game = state.games[idx];
+            if (!game) return;
+            state.activeGame = game.name.toUpperCase();
+            document.getElementById('active-game-label').textContent = state.activeGame;
+            setPerfMode(game.mode);
+            const panel = document.getElementById('floating-panel');
+            if (panel.classList.contains('hidden')) toggleFloatingWindow();
+            saveAppState();
+            showToast(`PROFIL ${game.name.toUpperCase()} AKTIF (AMAN NO BYPASS)`);
+        }
+
+        function openAddGameModal() {
+            document.getElementById('add-game-modal').classList.remove('hidden');
+        }
+
+        function closeAddGameModal() {
+            document.getElementById('add-game-modal').classList.add('hidden');
+        }
+
+        function addNewGame() {
+            const nameInput = document.getElementById('new-game-name');
+            const genreInput = document.getElementById('new-game-genre');
+            const name = nameInput.value.trim();
+            if (!name) {
+                showToast('MASUKKAN NAMA GAME TERLEBIH DAHULU!');
+                return;
+            }
+            state.games.unshift({
+                name: name,
+                genre: genreInput.value,
+                mode: 'X-MODE',
+                sensi: state.glide + 'x',
+                gfx: 'HDR+'
+            });
+            nameInput.value = '';
+            closeAddGameModal();
+            renderGameList();
+            saveAppState();
+            showToast(`GAME "${name.toUpperCase()}" DITAMBAHKAN!`);
+        }
+
+        // ================= INTERACTIVE AIM & GLIDE TEST CANVAS =================
+        function initAimCanvas() {
+            const canvas = document.getElementById('aim-canvas');
+            const container = document.getElementById('game-preview-box');
+            if (!canvas || !container) return;
+            const ctx = canvas.getContext('2d');
+
+            let width = canvas.width = container.clientWidth;
+            let height = canvas.height = container.clientHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = container.clientWidth;
+                height = canvas.height = container.clientHeight;
+            });
+
+            let aimX = width / 2;
+            let aimY = height / 2;
+            let targetX = width * 0.7;
+            let targetY = height * 0.45;
+            let targetVx = 1.6;
+            let lastPointerX = null;
+            let lastPointerY = null;
+
+            const handleMove = (clientX, clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+
+                if (lastPointerX !== null && lastPointerY !== null) {
+                    const dx = (px - lastPointerX) * parseFloat(state.glide || 1.85);
+                    const dy = (py - lastPointerY) * parseFloat(state.glide || 1.85);
+                    const smoothFactor = 1 - (state.aimStab / 130);
+                    aimX = Math.max(12, Math.min(width - 12, aimX + dx * Math.max(0.25, smoothFactor)));
+                    aimY = Math.max(12, Math.min(height - 12, aimY + dy * Math.max(0.25, smoothFactor)));
+
+                    const readout = document.getElementById('touch-velocity-readout');
+                    if (readout) readout.textContent = `TOUCH: ${state.glide}x | STAB: ${state.aimStab}%`;
+                }
+                lastPointerX = px;
+                lastPointerY = py;
+            };
+
+            canvas.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+            canvas.addEventListener('mouseleave', () => { lastPointerX = null; lastPointerY = null; });
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches[0]) {
+                    const rect = canvas.getBoundingClientRect();
+                    lastPointerX = e.touches[0].clientX - rect.left;
+                    lastPointerY = e.touches[0].clientY - rect.top;
+                }
+            }, { passive: true });
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            canvas.addEventListener('touchend', () => { lastPointerX = null; lastPointerY = null; });
+
+            function drawLoop() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Cyber grid lines
+                ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+                ctx.lineWidth = 1;
+                for (let x = 0; x < width; x += 32) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+                }
+                for (let y = 0; y < height; y += 32) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+                }
+
+                // Moving Bot Target
+                targetX += targetVx;
+                if (targetX > width - 30 || targetX < 30) targetVx *= -1;
+
+                // Target Silhouette
+                ctx.fillStyle = 'rgba(255, 0, 60, 0.25)';
+                ctx.beginPath();
+                ctx.arc(targetX, targetY, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ff003c';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Headshot Zone
+                ctx.fillStyle = '#ffaa00';
+                ctx.beginPath();
+                ctx.arc(targetX, targetY - 4, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Player Aim Reticle
+                ctx.strokeStyle = '#00f0ff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(aimX, aimY, 14, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(aimX - 20, aimY); ctx.lineTo(aimX + 20, aimY);
+                ctx.moveTo(aimX, aimY - 20); ctx.lineTo(aimX, aimY + 20);
+                ctx.stroke();
+
+                requestAnimationFrame(drawLoop);
+            }
+            drawLoop();
+        }
+
+        // ================= TOAST HELPER =================
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const txt = document.getElementById('toast-msg');
+            if (!box || !txt) return;
+            txt.textContent = msg;
+            box.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // ================= BOOTSTRAP ON LOAD =================
+        window.onload = function () {
+            loadAppState();
+            updateSensi();
+            updateVisualGraphics();
+            renderCrosshair();
+            renderGameList();
+            initAimCanvas();
+
+            // Live telemetry jitter simulation
+            setInterval(() => {
+                const ping = 14 + Math.floor(Math.random() * 9);
+                const temp = (36.8 + Math.random() * 1.4).toFixed(1);
+                const pingEl = document.getElementById('live-ping');
+                const tempEl = document.getElementById('live-temp');
+                const floatTemp = document.getElementById('float-temp');
+                if (pingEl) pingEl.textContent = ping + ' ms';
+                if (tempEl) tempEl.textContent = temp + '°C';
+                if (floatTemp) floatTemp.textContent = Math.round(parseFloat(temp)) + '°C';
+            }, 2500);
+        };
+    </script>
+</body>
+</html>
